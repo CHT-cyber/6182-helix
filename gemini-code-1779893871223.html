@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6182 合晶市場敘事與估值模擬儀表板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', -apple-system, sans-serif;
+        }
+        .tab-active {
+            border-bottom: 2px solid #22d3ee;
+            color: #22d3ee;
+            background-color: rgba(30, 41, 59, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-cyan-500 to-emerald-500 p-2.5 rounded-lg shadow-lg shadow-cyan-500/20">
+                <i class="fa-solid fa-chart-line text-xl text-slate-950"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-wider flex items-center gap-2 text-white">
+                    合晶 Wafer Works <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">6182.TWO</span>
+                </h1>
+                <p class="text-xs text-slate-400">市場敘事分析與動態估值模擬系統</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-6 text-sm">
+            <div class="bg-slate-800/60 border border-slate-700 px-3 py-1.5 rounded">
+                <span class="text-slate-400 text-xs">當前股價 (2026/05/27)</span>
+                <div class="font-semibold text-cyan-400 text-base">91.20 TWD</div>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700 px-3 py-1.5 rounded">
+                <span class="text-slate-400 text-xs">法人共識評等</span>
+                <div class="font-semibold text-emerald-400 text-base">強力買進 (Buy)</div>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700 px-3 py-1.5 rounded">
+                <span class="text-slate-400 text-xs">共識目標價</span>
+                <div class="font-semibold text-amber-400 text-base">130.00 TWD</div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="bg-slate-900 border-b border-slate-800 flex overflow-x-auto">
+        <button onclick="switchTab('narrative')" id="tab-narrative" class="px-6 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex items-center gap-2 tab-active whitespace-nowrap">
+            <i class="fa-solid fa-bullhorn text-xs"></i> 市場四大敘事
+        </button>
+        <button onclick="switchTab('consensus')" id="tab-consensus" class="px-6 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-calculator text-xs"></i> 財務重估數據
+        </button>
+        <button onclick="switchTab('simulator')" id="tab-simulator" class="px-6 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-sliders text-xs text-cyan-400"></i> 動態情境模擬器
+        </button>
+        <button onclick="switchTab('friction')" id="tab-friction" class="px-6 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-triangle-exclamation text-xs"></i> 矛盾與風險檢測
+        </button>
+    </nav>
+
+    <main class="flex-grow p-6 max-w-7xl mx-auto w-full">
+        
+        <div id="content-narrative" class="space-y-6">
+            <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6">
+                <h2 class="text-lg font-bold mb-2 flex items-center gap-2 text-cyan-400">
+                    <i class="fa-solid fa-diagram-project"></i> 市場如何為合晶的故事定價？
+                </h2>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    市場定價故事，而不是數字。合晶的估值倍數跳動，並非單純因為財報數字，而是其在半導體材料板塊中的「身份定義」發生了質變。以下是支撐當前 91.20 元高檔股價的四大核心故事線。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition-all rounded-xl p-5 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold px-2 py-1 bg-cyan-950 text-cyan-400 rounded border border-cyan-800">復甦預期</span>
+                        <i class="fa-solid fa-chart-line text-slate-600"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">① 2026年重返百億大關</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        隨著客戶需求整體復甦，IDM拉貨動能強勁。1Q26 期間 6/12 吋產能利用率接近滿載，8 吋亦回升至 90% 高水位，擺脫連續兩年營運低迷之景氣谷底。
+                    </p>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition-all rounded-xl p-5 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold px-2 py-1 bg-emerald-950 text-emerald-400 rounded border border-emerald-800">產能放量</span>
+                        <i class="fa-solid fa-layer-group text-slate-600"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">② 12吋高階產能結構優化</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        12 吋晶圓持續開出且訂單滿載，年底集團月產能預計可達 10 萬片，有助於大幅改善過往高度依賴 8 吋（及以下）之毛利結構與價格波動敏感度。
+                    </p>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition-all rounded-xl p-5 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold px-2 py-1 bg-amber-950 text-amber-400 rounded border border-amber-800">板塊重塑</span>
+                        <i class="fa-solid fa-puzzle-piece text-slate-600"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">③ 新事業拆分（睿晶與寬能）</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        分拆絕緣層上覆矽（SOI）的「睿晶科技」及氮化鎵（GaN）的「合晶寬能」兩家高溢價賽道小金雞獨立上市，瞄準矽光子、高效能通訊與 AI 電源轉換市場。
+                    </p>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition-all rounded-xl p-5 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold px-2 py-1 bg-purple-950 text-purple-400 rounded border border-purple-800">最熱題材</span>
+                        <i class="fa-solid fa-server text-slate-600"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">④ 台積電先進封裝與矽光子核心</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        二林廠主要供應台積電 CoWoS / CoPoS 專案。積極推進的 Dummy die（4Q26量產）、方型晶圓（台灣唯一驗證通過）及矽光子基板（今年佔營收10%），利潤率遠高於平均。
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-6">
+                <h3 class="text-sm font-bold text-slate-300 mb-4">合晶身份重定義進程：從「低利潤矽晶圓廠」到「先進封裝高階材料商」</h3>
+                <div class="relative w-full h-4 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="absolute top-0 left-0 h-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-purple-500" style="width: 75%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-slate-400 mt-2">
+                    <span>傳統 6/8" 景氣循環股 (15x PE)</span>
+                    <span class="text-cyan-400 font-bold">當前位置：過渡轉換期 (25x PE)</span>
+                    <span>先進材料/矽光子高增長股 (30x+ PE)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-consensus" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
+                    <h3 class="text-md font-bold text-cyan-400 flex items-center gap-2">
+                        <i class="fa-solid fa-table-list"></i> 法人共識數據：舊共識 vs 最新上修預估
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase bg-slate-950/50">
+                                    <th class="py-3 px-4">財務指標</th>
+                                    <th class="py-3 px-4">舊有保守共識</th>
+                                    <th class="py-3 px-4 text-emerald-400">最新上修預估 (2026/05/21)</th>
+                                    <th class="py-3 px-4">關鍵驅動因子</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60">
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="py-3.5 px-4 font-medium">2026 營收預估</td>
+                                    <td class="py-3.5 px-4 text-slate-400">約 100.4 億 TWD</td>
+                                    <td class="py-3.5 px-4 text-emerald-400 font-semibold">144.0 億 TWD</td>
+                                    <td class="py-3.5 px-4 text-xs text-slate-400">6/8"下半年漲價10-20% & PMIC強烈需求</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="py-3.5 px-4 font-medium">2027 營收預估</td>
+                                    <td class="py-3.5 px-4 text-slate-400">110.0 - 120.0 億 TWD</td>
+                                    <td class="py-3.5 px-4 text-emerald-400 font-semibold">230.0 億 TWD</td>
+                                    <td class="py-3.5 px-4 text-xs text-slate-400">二林廠先進封裝產能全開 + 矽光子10%佔比</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="py-3.5 px-4 font-medium">2026 / 2027 毛利率</td>
+                                    <td class="py-3.5 px-4 text-slate-400">18.0% - 20.0%</td>
+                                    <td class="py-3.5 px-4 text-emerald-400 font-semibold">25.4% / 32.8%</td>
+                                    <td class="py-3.5 px-4 text-xs text-slate-400">漲價轉嫁高毛利 Dummy die & 方型晶圓出貨</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="py-3.5 px-4 font-medium">2026 / 2027 EPS</td>
+                                    <td class="py-3.5 px-4 text-slate-400">約 0.00 - 1.00 元</td>
+                                    <td class="py-3.5 px-4 text-emerald-400 font-semibold">1.57 / 5.19 元</td>
+                                    <td class="py-3.5 px-4 text-xs text-slate-400">產品組合優化（Product Mix）大幅改善獲利</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="py-3.5 px-4 font-medium">合理估值倍數</td>
+                                    <td class="py-3.5 px-4 text-slate-400">15x - 18x P/E (循環股)</td>
+                                    <td class="py-3.5 px-4 text-emerald-400 font-semibold">25x P/E (成長材料股)</td>
+                                    <td class="py-3.5 px-4 text-xs text-slate-400">台積電先進封裝供應鏈估值溢價</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-md font-bold text-cyan-400 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-column"></i> 營收與 EPS 爆發路徑
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">2025 年實際數至 2027 年上修後的預估趨勢圖</p>
+                    </div>
+                    <div class="h-64 relative">
+                        <canvas id="financialChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-simulator" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-6">
+                    <div class="border-b border-slate-800 pb-3">
+                        <h3 class="text-md font-bold text-cyan-400 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders"></i> 故事參數微調面板
+                        </h3>
+                        <p class="text-xs text-slate-400">拖動滑桿，觀察不同的市場與營運假設對目標價的敏感度影響</p>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <label class="font-medium text-slate-200">① 6/8" 晶圓下半年漲價幅度 (%)</label>
+                                <span id="valPriceHike" class="text-cyan-400 font-bold">15%</span>
+                            </div>
+                            <input id="sliderPriceHike" type="range" min="0" max="30" value="15" step="1" oninput="calculateMetrics()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                            <div class="flex justify-between text-xxs text-slate-500">
+                                <span>0% (不漲價)</span>
+                                <span>15% (法說預期)</span>
+                                <span>30% (供不應求極限)</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <label class="font-medium text-slate-200">② 矽光子/先進封裝材料營收佔比 (%)</label>
+                                <span id="valSiphShare" class="text-cyan-400 font-bold">10%</span>
+                            </div>
+                            <input id="sliderSiphShare" type="range" min="0" max="25" value="10" step="1" oninput="calculateMetrics()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                            <div class="flex justify-between text-xxs text-slate-500">
+                                <span>0% (轉型失敗)</span>
+                                <span>10% (法說預期)</span>
+                                <span>25% (超高出貨比重)</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <label class="font-medium text-slate-200">③ 12" 晶圓整體產能利用率 (%)</label>
+                                <span id="valUtilRate" class="text-cyan-400 font-bold">95%</span>
+                            </div>
+                            <input id="sliderUtilRate" type="range" min="50" max="100" value="95" step="1" oninput="calculateMetrics()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                            <div class="flex justify-between text-xxs text-slate-500">
+                                <span>50% (稼動低迷)</span>
+                                <span>95% (接近滿載)</span>
+                                <span>100% (極限滿產)</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <label class="font-medium text-slate-200">④ 市場賦予 2027 預估本益比倍數 (P/E)</label>
+                                <span id="valPeRatio" class="text-cyan-400 font-bold">25x</span>
+                            </div>
+                            <input id="sliderPeRatio" type="range" min="10" max="40" value="25" step="1" oninput="calculateMetrics()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                            <div class="flex justify-between text-xxs text-slate-500">
+                                <span>10x (傳統景氣股)</span>
+                                <span>25x (先進材料溢價)</span>
+                                <span>40x (極端市場泡沫)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-800 space-y-3">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">引入實質風險折扣</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800 cursor-pointer select-none hover:border-slate-700">
+                                <input type="checkbox" id="riskDepreciation" onchange="calculateMetrics()" class="rounded border-slate-800 text-cyan-400 focus:ring-cyan-400 bg-slate-900 w-4 h-4">
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-200">12吋擴產折舊超預期</p>
+                                    <p class="text-slate-400 mt-0.5">預估毛利率削減 2%</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800 cursor-pointer select-none hover:border-slate-700">
+                                <input type="checkbox" id="riskDelay" onchange="calculateMetrics()" class="rounded border-slate-800 text-cyan-400 focus:ring-cyan-400 bg-slate-900 w-4 h-4">
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-200">台積電先進封裝認證延期</p>
+                                    <p class="text-slate-400 mt-0.5">預估營收折讓 15%</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800 cursor-pointer select-none hover:border-slate-700">
+                                <input type="checkbox" id="riskSiPhMargin" onchange="calculateMetrics()" class="rounded border-slate-800 text-cyan-400 focus:ring-cyan-400 bg-slate-900 w-4 h-4">
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-200">矽光子客製化毛利低迷</p>
+                                    <p class="text-slate-400 mt-0.5">預估毛利率再減 3%</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800 cursor-pointer select-none hover:border-slate-700">
+                                <input type="checkbox" id="riskMarginCall" onchange="calculateMetrics()" class="rounded border-slate-800 text-cyan-400 focus:ring-cyan-400 bg-slate-900 w-4 h-4">
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-200">高檔融資過熱籌碼踩踏</p>
+                                    <p class="text-slate-400 mt-0.5">市場賦予本益比折扣 -3x</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-xl p-6 flex flex-col justify-between space-y-6">
+                    <div class="border-b border-slate-800 pb-3">
+                        <h3 class="text-md font-bold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> 2027年動態模擬獲利
+                        </h3>
+                        <p class="text-xs text-slate-400">基於左側營運假設計算出之即時財務推估</p>
+                    </div>
+
+                    <div class="space-y-5 flex-grow">
+                        <div class="flex justify-between items-center bg-slate-950 p-3 rounded border border-slate-800">
+                            <span class="text-slate-400 text-xs">預估 2027 年營業收入</span>
+                            <span id="resRevenue" class="text-lg font-bold text-slate-100">230.0 億元</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center bg-slate-950 p-3 rounded border border-slate-800">
+                            <span class="text-slate-400 text-xs">預估 2027 年毛利率</span>
+                            <span id="resGM" class="text-lg font-bold text-slate-100">32.8 %</span>
+                        </div>
+
+                        <div class="flex justify-between items-center bg-slate-950 p-3 rounded border border-slate-800">
+                            <span class="text-slate-400 text-xs">預估 2027 年每股盈餘 (EPS)</span>
+                            <span id="resEPS" class="text-xl font-extrabold text-emerald-400">5.19 元</span>
+                        </div>
+
+                        <div class="flex justify-between items-center bg-cyan-950/30 p-4 rounded border border-cyan-850">
+                            <span class="text-cyan-400 text-sm font-semibold">模擬合理目標價</span>
+                            <span id="resTP" class="text-3xl font-black text-cyan-400">129.7 元</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <span class="text-slate-400 text-xxs block uppercase">對比當前股價 (91.2)</span>
+                            <span class="text-xs text-slate-300">預估潛在報酬空間</span>
+                        </div>
+                        <div id="resUpside" class="text-2xl font-bold text-emerald-400">+42.3%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-friction" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <h3 class="text-md font-bold text-rose-400 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i> 假設可能在哪裡錯了？（市場盲點剖析）
+                </h3>
+                <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                    作為市場敘事分析，我們必須保持冷靜，尋找「故事與財務現實」之間的矛盾裂痕。合晶目前的樂觀定價面臨著顯著的<strong>生命週期錯位</strong>風險。
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
+                        <h4 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-rose-500 rounded-full"></span> 盲點 A：折舊黑洞 vs 漲價急先鋒
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            市場高度歡呼下半年 6/8" 晶圓 10-20% 的漲價幅度。然而，為了卡位 12" 先進產能，二林廠與鄭州廠初期龐大的機器折舊，在良率尚未攀升至最優化階段前，仍是沉重的利潤殺手。1Q26 獲利降至 0 元已是明確警訊，若 2026/2027 年毛利率無法如預期回升至 25% 及 32% 以上，25倍的本益比將失去立足點。
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
+                        <h4 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-rose-500 rounded-full"></span> 盲點 B：過度買單先進封裝神話
+                        </h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            市場已完全將 4Q26 量產的 Dummy die 以及方型晶圓預期「100% 良率且產能被全部包下」的情境提前計入估值。然而，台積電先進封裝供應鏈的驗證標準極高，任何量產時程與認證的些微延宕，在極高的動態本益比下（目前本益比 1900+ 倍），都將對市場籌碼造成巨大的高檔踩踏。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-cyan-950/20 via-slate-900 to-emerald-950/20 border border-slate-800 rounded-xl p-6">
+                <h3 class="font-bold text-slate-200 text-base mb-2">💡 專家分析結論與法人投資建議</h3>
+                <div class="text-xs text-slate-400 leading-relaxed space-y-2">
+                    <p>
+                        合晶目前正處於「身份重新定義」的質變轉換期。基本面在 6/8" 晶圓供不應求、下伴年迎來漲價以及先進封裝（台積電 CoWoS 合作案）的推動下，2027 年 EPS 的確具備保守看 5.19 元、樂觀看更高之大幅上修機會。
+                    </p>
+                    <p>
+                        <strong>對於已持股者</strong>：短線融資籌碼增幅過快（單週暴增近兩萬張），需提防短線震盪與踩踏。然而，只要 6/8" 晶圓實質漲價幅度與 4Q26 的 Dummy die 出貨進度如預期，逢回仍應堅定抱緊，距離歷史循環 peak 估值仍有約三成上漲空間。
+                    </p>
+                    <p>
+                        <strong>對於尋求進場者</strong>：不應於高點盲目追價。建議等待股價技術性修正，或觀察二季報中毛利率的確實改善，在估值安全邊際充足時，以 130 元為目標價進行積極布局。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-slate-800 bg-slate-900 py-4 text-center text-xs text-slate-500">
+        <div>市場定價故事，不是數字。估值倍數的跳動，往往是因為故事變了。</div>
+        <div class="mt-1">© 2026 6182 合晶科技 市場敘事分析儀表板. 僅供研究參考，非買賣建議。</div>
+    </footer>
+
+    <script>
+        // Tab 分頁切換邏輯
+        function switchTab(tabId) {
+            document.getElementById('content-narrative').classList.add('hidden');
+            document.getElementById('content-consensus').classList.add('hidden');
+            document.getElementById('content-simulator').classList.add('hidden');
+            document.getElementById('content-friction').classList.add('hidden');
+
+            document.getElementById('tab-narrative').classList.remove('tab-active');
+            document.getElementById('tab-consensus').classList.remove('tab-active');
+            document.getElementById('tab-simulator').classList.remove('tab-active');
+            document.getElementById('tab-friction').classList.remove('tab-active');
+
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('tab-active');
+
+            if (tabId === 'consensus') {
+                setTimeout(initChart, 50);
+            }
+        }
+
+        // 初始化 Chart.js 趨勢圖表
+        let myChart = null;
+        function initChart() {
+            const ctx = document.getElementById('financialChart');
+            if (!ctx) return;
+            
+            if (myChart !== null) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['2025 (實際)', '2026 (上修預估)', '2027 (上修預估)'],
+                    datasets: [
+                        {
+                            label: '營業收入 (億新台幣)',
+                            data: [97.74, 144.0, 230.0],
+                            backgroundColor: 'rgba(34, 211, 238, 0.5)',
+                            borderColor: '#22d3ee',
+                            borderWidth: 1.5,
+                            borderRadius: 4,
+                            yAxisID: 'yRevenue',
+                        },
+                        {
+                            label: '每股盈餘 EPS (元)',
+                            data: [0.09, 1.57, 5.19],
+                            type: 'line',
+                            borderColor: '#34d399',
+                            backgroundColor: 'rgba(52, 211, 153, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.3,
+                            fill: true,
+                            yAxisID: 'yEPS',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94a3b8',
+                                font: { size: 11 }
+                            }
+                        }
+                    },
+                    scales: {
+                        yRevenue: {
+                            type: 'linear',
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: '營收 (億元 TWD)',
+                                color: '#94a3b8'
+                            },
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' }
+                        },
+                        yEPS: {
+                            type: 'linear',
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: '每股盈餘 EPS (元)',
+                                color: '#94a3b8'
+                            },
+                            ticks: { color: '#94a3b8' },
+                            grid: { drawOnChartArea: false }
+                        },
+                        x: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 動態即時財務模型計算
+        function calculateMetrics() {
+            // 基準變數
+            const baseRevenue = 230; 
+            const baseGM = 0.328;   
+            const expenseRate = 0.2055; 
+            const outstandingShares = 5.43; 
+            const currentPrice = 91.20;
+
+            // 獲取滑桿輸入值
+            const priceHike = parseFloat(document.getElementById('sliderPriceHike').value);
+            const siphShare = parseFloat(document.getElementById('sliderSiphShare').value);
+            const utilRate = parseFloat(document.getElementById('sliderUtilRate').value);
+            const peRatio = parseFloat(document.getElementById('sliderPeRatio').value);
+
+            // 獲取風險勾選狀態
+            const riskDepreciation = document.getElementById('riskDepreciation').checked;
+            const riskDelay = document.getElementById('riskDelay').checked;
+            const riskSiPhMargin = document.getElementById('riskSiPhMargin').checked;
+            const riskMarginCall = document.getElementById('riskMarginCall').checked;
+
+            // 情境公式演算
+            let simulatedRevenue = baseRevenue * (1 + (priceHike/100 - 0.15) * 0.6) * (utilRate/100 / 0.95);
+            let simulatedGM = baseGM + (priceHike/100 - 0.15) * 0.5 + (siphShare/100 - 0.10) * 0.4 - (0.95 - utilRate/100) * 0.3;
+
+            // 扣除風險係數
+            if (riskDelay) simulatedRevenue *= 0.85; 
+            if (riskDepreciation) simulatedGM -= 0.02; 
+            if (riskSiPhMargin) simulatedGM -= 0.03; 
+            
+            let finalPE = peRatio;
+            if (riskMarginCall) finalPE = Math.max(10, finalPE - 3); 
+
+            // 產出 EPS 與目標價
+            const simulatedNetMargin = Math.max(0.01, simulatedGM - expenseRate);
+            const simulatedNetIncome = simulatedRevenue * simulatedNetMargin;
+            const simulatedEPS = Math.max(0, simulatedNetIncome / outstandingShares);
+            const simulatedTP = simulatedEPS * finalPE;
+
+            const upside = ((simulatedTP - currentPrice) / currentPrice) * 100;
+
+            // 更新網頁前端 UI 數據
+            document.getElementById('valPriceHike').innerText = priceHike + '%';
+            document.getElementById('valSiphShare').innerText = siphShare + '%';
+            document.getElementById('valUtilRate').innerText = utilRate + '%';
+            document.getElementById('valPeRatio').innerText = peRatio + 'x';
+
+            document.getElementById('resRevenue').innerText = simulatedRevenue.toFixed(1) + ' 億元';
+            document.getElementById('resGM').innerText = (simulatedGM * 100).toFixed(1) + ' %';
+            document.getElementById('resEPS').innerText = simulatedEPS.toFixed(2) + ' 元';
+            document.getElementById('resTP').innerText = simulatedTP.toFixed(1) + ' 元';
+
+            const upsideEl = document.getElementById('resUpside');
+            if (upside >= 0) {
+                upsideEl.innerText = '+' + upside.toFixed(1) + '%';
+                upsideEl.className = "text-2xl font-bold text-emerald-400";
+            } else {
+                upsideEl.innerText = upside.toFixed(1) + '%';
+                upsideEl.className = "text-2xl font-bold text-rose-400";
+            }
+        }
+
+        // 頁面加載完成時自動執行首次計算
+        window.onload = function() {
+            calculateMetrics();
+        };
+    </script>
+</body>
+</html>
